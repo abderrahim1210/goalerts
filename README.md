@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/abderrahim1210/goalerts/main/goalerts-logo.svg" alt="goAlerts" width="360" />
+  <img src="./logos/goalerts-logo.svg" alt="goAlerts" width="360" />
 </p>
 
 Tiny promise-based alerts and form dialogs. Zero dependencies. Works with React, Vue or plain JavaScript.
