@@ -1,6 +1,6 @@
 {
   "name": "goalerts",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Tiny promise-based alerts and form dialogs, zero dependencies",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
