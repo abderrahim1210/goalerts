@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>goAlerts playground</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f5f5ff;--card:#fff;--fg:#17163a;--muted:#62617f;--line:#dcdbf5;--accent:#7571ff}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e0d24;--card:#19183a;--fg:#eeeeff;--muted:#a5a4c6;--line:#34325f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:32px 20px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:2.4rem;font-weight:800}
+a{color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px;margin-top:24px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}
+label{display:block;margin-bottom:12px;font-size:.85rem;color:var(--muted)}
+input,select{display:block;width:100%;margin-top:4px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:inherit}
+input[type=color]{height:42px;padding:4px}
+input[type=checkbox]{display:inline;width:auto;margin-inline-end:8px}
+button{padding:10px 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;font-weight:600;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+pre{margin:0 0 16px;padding:16px;overflow:auto;border-radius:12px;background:#17163a;color:#e8e7ff;font-size:.82rem;white-space:pre}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>goAlerts playground</h1>
+      <div>Change the options, open the dialog, copy the code. <a href="https://github.com/abderrahim1210/goalerts">GitHub</a> and <a href="https://www.npmjs.com/package/goalerts">npm</a></div>
+    </div>
+    <button id="mode">Toggle dark mode</button>
+  </header>
+
+  <div class="grid">
+    <form class="panel" id="controls">
+      <div class="row">
+        <button type="button" data-preset="delete">Delete confirm</button>
+        <button type="button" data-preset="success">Success</button>
+        <button type="button" data-preset="email">Email input</button>
+        <button type="button" data-preset="password">Password form</button>
+      </div>
+      <label>Title<input name="title"></label>
+      <label>Text<input name="text"></label>
+      <label>Icon<select name="icon"><option value="">none</option><option>success</option><option>error</option><option>warning</option><option>question</option><option>info</option></select></label>
+      <label>Input<select name="input"><option value="">none</option><option>text</option><option>email</option><option>password</option><option>number</option><option>date</option><option>textarea</option><option>select</option><option>radio</option><option>checkbox</option><option>range</option><option>color</option><option>file</option><option value="form">password form (inputs)</option></select></label>
+      <label>Confirm button text<input name="confirmText"></label>
+      <label><input type="checkbox" name="showCancel">Show cancel button</label>
+      <label>Cancel button text<input name="cancelText"></label>
+      <label>Confirm color<input type="color" name="confirmColor"></label>
+    </form>
+
+    <section class="panel">
+      <pre id="code"></pre>
+      <div class="row">
+        <button class="primary" id="open">Open dialog</button>
+        <button id="copy">Copy code</button>
+      </div>
+      <div>Result</div>
+      <pre id="result" aria-live="polite">Open the dialog to see what it returns.</pre>
+    </section>
+  </div>
+</main>
+
+<script type="module">
+import { goAlerts } from 'https://cdn.jsdelivr.net/npm/goalerts@0.1.2/dist/goAlerts.js';
+
+const $ = (s) => document.querySelector(s);
+const form = $('#controls');
+const root = document.documentElement;
+const base = { title: '', text: '', icon: '', input: '', confirmText: 'OK', cancelText: 'Cancel', showCancel: false, confirmColor: '#7571ff' };
+const presets = {
+  delete: { title: 'Delete this post?', text: 'This cannot be undone.', icon: 'warning', showCancel: true, confirmText: 'Delete', confirmColor: '#ef4444' },
+  success: { title: 'Saved', text: 'Your changes are live.', icon: 'success' },
+  email: { title: 'Stay in touch', input: 'email', icon: 'question', showCancel: true, confirmText: 'Subscribe' },
+  password: { title: 'Change password', input: 'form', showCancel: true, confirmText: 'Save' },
+};
+const choices = [{ value: 'a', label: 'Option A' }, { value: 'b', label: 'Option B' }];
+const passwordInputs = [
+  { name: 'password', type: 'password', label: 'New password', required: true },
+  { name: 'confirm', type: 'password', label: 'Confirm password', required: true },
+];
+function check(v) {
+  if (v.password !== v.confirm) throw new Error('Passwords do not match');
+  return v;
+}
+
+function options() {
+  const v = Object.fromEntries(new FormData(form));
+  const o = { title: v.title };
+  if (v.text) o.text = v.text;
+  if (v.icon) o.icon = v.icon;
+  if (v.input === 'form') Object.assign(o, { inputs: passwordInputs, preConfirm: check });
+  else if (v.input) {
+    o.input = v.input;
+    if (['select', 'radio'].includes(v.input)) o.inputOptions = choices;
+  }
+  if (v.confirmText !== 'OK') o.confirmText = v.confirmText;
+  if (v.showCancel) {
+    o.showCancel = true;
+    if (v.cancelText !== 'Cancel') o.cancelText = v.cancelText;
+  }
+  if (v.confirmColor !== base.confirmColor) o.confirmColor = v.confirmColor;
+  return o;
+}
+
+function render() {
+  const lines = Object.entries(options()).map(([key, value]) =>
+    `  ${key}: ${typeof value === 'function' ? value.toString().replace(/\n/g, '\n  ') : JSON.stringify(value)},`);
+  $('#code').textContent = `import { goAlerts } from 'goalerts';\n\nconst result = await goAlerts.fire({\n${lines.join('\n')}\n});`;
+}
+
+function apply(preset) {
+  for (const [key, value] of Object.entries({ ...base, ...preset })) {
+    const field = form.elements[key];
+    if (field.type === 'checkbox') field.checked = value;
+    else field.value = value;
+  }
+  render();
+}
+
+form.addEventListener('input', render);
+form.addEventListener('submit', (e) => e.preventDefault());
+form.addEventListener('click', (e) => {
+  const name = e.target.dataset.preset;
+  if (name) apply(presets[name]);
+});
+$('#open').onclick = async () => {
+  const result = await goAlerts.fire(options());
+  $('#result').textContent = JSON.stringify(result, (k, v) => v instanceof File ? { name: v.name, size: v.size } : v, 2);
+};
+$('#copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('#code').textContent);
+    $('#copy').textContent = 'Copied';
+  } catch {
+    $('#copy').textContent = 'Select the code to copy';
+  }
+  setTimeout(() => ($('#copy').textContent = 'Copy code'), 1500);
+};
+$('#mode').onclick = () => (root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark');
+
+root.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+apply(presets.delete);
+</script>
+</body>
+</html>
