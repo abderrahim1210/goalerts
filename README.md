@@ -12,6 +12,10 @@
   <a href="https://github.com/abderrahim1210/goalerts/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/goalerts" alt="MIT license" /></a>
 </p>
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/abderrahim1210/goalerts/main/logos/demo.gif" alt="goAlerts demo" width="600" />
+</p>
+
 ## Features
 
 - **Promise-based:** `await` the user's answer, no callbacks to wire up.
